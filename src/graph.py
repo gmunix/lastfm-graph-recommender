@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, Hashable, Iterable
+from types import MappingProxyType
+from typing import Dict, Hashable, Iterable, Mapping
 
 
 NodeId = Hashable
@@ -12,11 +13,19 @@ class Graph:
     directed: bool = False
     _labels: Dict[NodeId, str] = field(default_factory=dict)
     _adjacency: Dict[NodeId, Dict[NodeId, float]] = field(default_factory=dict)
+    _adjacency_views: Dict[NodeId, Mapping[NodeId, float]] = field(default_factory=dict, init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        self._adjacency_views = {
+            node_id: MappingProxyType(neighbors)
+            for node_id, neighbors in self._adjacency.items()
+        }
 
     def add_node(self, node_id: NodeId, label: str | None = None) -> None:
         if node_id not in self._labels:
             self._labels[node_id] = str(node_id) if label is None else label
             self._adjacency[node_id] = {}
+            self._adjacency_views[node_id] = MappingProxyType(self._adjacency[node_id])
             return
 
         if label is not None:
@@ -38,8 +47,8 @@ class Graph:
     def nodes(self) -> Iterable[NodeId]:
         return self._labels.keys()
 
-    def neighbors(self, node_id: NodeId) -> Dict[NodeId, float]:
-        return dict(self._adjacency[node_id])
+    def neighbors(self, node_id: NodeId) -> Mapping[NodeId, float]:
+        return self._adjacency_views[node_id]
 
     def node_count(self) -> int:
         return len(self._labels)

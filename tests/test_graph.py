@@ -24,6 +24,13 @@ class GraphTestCase(unittest.TestCase):
         self.assertEqual(graph.edge_weight(1, 2), 3.0)
         self.assertNotIn(1, graph.neighbors(2))
 
+    def test_neighbors_are_read_only(self) -> None:
+        graph = Graph()
+        graph.add_edge("alice", "bob", 2.5)
+
+        with self.assertRaises(TypeError):
+            graph.neighbors("alice")["carol"] = 1.0
+
 
 if __name__ == "__main__":
     unittest.main()

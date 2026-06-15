@@ -68,13 +68,15 @@ def closeness_centrality(
     graph: Graph,
     cost: EdgeCostFunction | None = None,
 ) -> dict[NodeId, float]:
+    nodes = list(graph.nodes())
     node_count = graph.node_count()
     if node_count <= 1:
-        return {node: 0.0 for node in graph.nodes()}
+        return {node: 0.0 for node in nodes}
 
     centrality: dict[NodeId, float] = {}
-    for node in graph.nodes():
-        distances = _dijkstra_distances(graph, node, cost)
+    adjacency = graph._adjacency
+    for node in nodes:
+        distances = _dijkstra_distances(nodes, adjacency, node, cost)
         reachable = [distance for target, distance in distances.items() if target != node and distance < inf]
         if not reachable:
             centrality[node] = 0.0
@@ -93,10 +95,11 @@ def betweenness_centrality(
     cost: EdgeCostFunction | None = None,
 ) -> dict[NodeId, float]:
     nodes = list(graph.nodes())
+    adjacency = graph._adjacency
     centrality = {node: 0.0 for node in nodes}
 
     for source in nodes:
-        stack, predecessors, sigma, distances = _brandes_shortest_path_data(graph, source, cost)
+        stack, predecessors, sigma, distances = _brandes_shortest_path_data(nodes, adjacency, source, cost)
         dependency = {node: 0.0 for node in nodes}
 
         while stack:
@@ -216,11 +219,12 @@ def _is_directed_acyclic(graph: Graph) -> bool:
 
 
 def _dijkstra_distances(
-    graph: Graph,
+    nodes: list[NodeId],
+    adjacency: dict[NodeId, dict[NodeId, float]],
     source: NodeId,
     cost: EdgeCostFunction | None,
 ) -> dict[NodeId, float]:
-    distances = {node: inf for node in graph.nodes()}
+    distances = {node: inf for node in nodes}
     distances[source] = 0.0
     queue: list[tuple[float, NodeId]] = [(0.0, source)]
 
@@ -229,7 +233,7 @@ def _dijkstra_distances(
         if current_distance > distances[node]:
             continue
 
-        for neighbor, weight in graph.neighbors(node).items():
+        for neighbor, weight in adjacency[node].items():
             edge_cost = _edge_cost(source=node, target=neighbor, weight=weight, cost=cost)
             candidate = current_distance + edge_cost
             if candidate < distances[neighbor]:
@@ -240,11 +244,11 @@ def _dijkstra_distances(
 
 
 def _brandes_shortest_path_data(
-    graph: Graph,
+    nodes: list[NodeId],
+    adjacency: dict[NodeId, dict[NodeId, float]],
     source: NodeId,
     cost: EdgeCostFunction | None,
 ) -> tuple[list[NodeId], dict[NodeId, list[NodeId]], dict[NodeId, float], dict[NodeId, float]]:
-    nodes = list(graph.nodes())
     predecessors = {node: [] for node in nodes}
     sigma = {node: 0.0 for node in nodes}
     sigma[source] = 1.0
@@ -260,7 +264,7 @@ def _brandes_shortest_path_data(
             continue
 
         stack.append(node)
-        for neighbor, weight in graph.neighbors(node).items():
+        for neighbor, weight in adjacency[node].items():
             edge_cost = _edge_cost(source=node, target=neighbor, weight=weight, cost=cost)
             candidate = distance + edge_cost
             if candidate < distances[neighbor]:
