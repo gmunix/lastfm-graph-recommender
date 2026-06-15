@@ -59,6 +59,8 @@ def load_pajek(path: str | Path) -> Graph:
 
 
 def save_pajek(graph: Graph, path: str | Path) -> None:
+    output_path = Path(path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     node_ids = list(graph.nodes())
     index_by_node = {node_id: index for index, node_id in enumerate(node_ids, start=1)}
 
@@ -73,7 +75,7 @@ def save_pajek(graph: Graph, path: str | Path) -> None:
             f"{index_by_node[source]} {index_by_node[target]} {_format_weight(weight)}"
         )
 
-    Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    output_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def _parse_vertex_line(line: str) -> tuple[int, str]:

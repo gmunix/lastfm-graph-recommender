@@ -43,6 +43,19 @@ class PajekTestCase(unittest.TestCase):
         self.assertEqual(graph.edge_weight(1, 2), 7.0)
         self.assertNotIn(1, graph.neighbors(2))
 
+    def test_save_creates_parent_directories(self) -> None:
+        graph = Graph()
+        graph.add_edge("u", "v", 2)
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "nested" / "graph.net"
+            save_pajek(graph, path)
+
+            self.assertTrue(path.exists())
+            loaded = load_pajek(path)
+
+        self.assertEqual(loaded.edge_count(), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

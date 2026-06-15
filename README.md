@@ -1,9 +1,19 @@
-This program loads, saves, and inspects weighted graphs in Pajek format.
+This program builds and inspects weighted graphs in Pajek format, prepares a filtered Last.fm graph, generates simple random graphs, runs core graph analyses, and demonstrates artist recommendation over the prepared Last.fm graph.
 
-Understand it by starting with `src/graph.py` for the generic graph structure, `src/pajek.py` for the Pajek reader and writer, and `src/dataset.py` for the Last.fm dataset preparation.
+Understand it by starting with `src/graph.py` for the graph structure, `src/pajek.py` for Pajek input and output, `src/algorithms.py` for connectivity, cycle, Eulerian, and centrality routines, `src/dataset.py` for Last.fm preparation, `src/random_graph.py` for random graph generation, and `src/recommender.py` for the recommendation flow.
 
-Inspect a Pajek graph with `python -m src caminho/do/arquivo.net`.
+Inspect a Pajek graph with `python3 -m src caminho/do/arquivo.net` or `python3 -m src inspect-pajek caminho/do/arquivo.net`.
 
-Prepare the deterministic Last.fm graph with `python -m src prepare-lastfm data/raw/hetrec2011-lastfm-2k --output data/prepared/lastfm.net`.
+Prepare the deterministic Last.fm graph with `python3 -m src prepare-lastfm data/raw/hetrec2011-lastfm-2k --output data/prepared/lastfm.net`.
 
-Run the tests with `python -m unittest discover -s tests`.
+Check connectivity with `python3 -m src connectivity caminho/do/arquivo.net` and list components with `python3 -m src components caminho/do/arquivo.net`.
+
+Check Eulerian and cycle behavior with `python3 -m src eulerian-check caminho/do/arquivo.net` and `python3 -m src cycle-check caminho/do/arquivo.net`.
+
+Print weighted centrality scores with `python3 -m src closeness-centrality caminho/do/arquivo.net --top 10 --cost-mode inverse-weight` and `python3 -m src betweenness-centrality caminho/do/arquivo.net --top 10 --cost-mode inverse-weight`.
+
+Generate a random weighted graph with `python3 -m src random-graph 8 10 --connected --seed 7 --output data/sample/random.net`.
+
+Run the recommendation demo on a prepared Last.fm graph with `python3 -m src recommend data/prepared/lastfm.net user_2 --limit 5`.
+
+Run the tests with `python3 -m unittest discover -s tests`.
