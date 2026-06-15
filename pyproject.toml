@@ -1,0 +1,9 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lastfm-graph-recommender"
+version = "0.1.0"
+description = "Minimal CLI for loading and saving weighted graphs in Pajek format"
+requires-python = ">=3.11"
