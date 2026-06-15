@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections import deque
 from heapq import heappop, heappush
 from math import inf
-from typing import Callable
+from typing import Callable, Mapping
 
 from .graph import Graph, NodeId
 

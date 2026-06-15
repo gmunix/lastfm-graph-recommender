@@ -50,6 +50,9 @@ class Graph:
     def neighbors(self, node_id: NodeId) -> Mapping[NodeId, float]:
         return self._adjacency_views[node_id]
 
+    def adjacency(self) -> Mapping[NodeId, Mapping[NodeId, float]]:
+        return self._adjacency_views
+
     def node_count(self) -> int:
         return len(self._labels)
 
