@@ -1,25 +1,143 @@
-This program builds and inspects weighted graphs in Pajek format, prepares a filtered Last.fm graph, generates simple random graphs, runs core graph analyses, and demonstrates artist recommendation over the prepared Last.fm graph.
+# Last.fm Graph Recommender
 
-Understand it by starting with `src/graph.py` for the graph structure, `src/pajek.py` for Pajek input and output, `src/algorithms.py` for connectivity, cycle, Eulerian, and centrality routines, `src/dataset.py` for Last.fm preparation, `src/random_graph.py` for random graph generation, and `src/recommender.py` for the recommendation flow.
+Python project for building and analyzing weighted graphs in Pajek format, with a Last.fm music recommendation use case.
 
-Inspect a Pajek graph with `python3 -m src caminho/do/arquivo.net` or `python3 -m src inspect-pajek caminho/do/arquivo.net`.
+The project models users and artists as a weighted bipartite graph. Users are connected to the artists they listened to, and each edge weight represents the listening count from the HetRec 2011 Last.fm dataset.
 
-To use the real Last.fm dataset, place the extracted HetRec files in `data/raw/hetrec2011-lastfm-2k/` so that `artists.dat` and `user_artists.dat` are available there.
+## Features
 
-Prepare the deterministic Last.fm graph with `python3 -m src prepare-lastfm data/raw/hetrec2011-lastfm-2k --output data/prepared/lastfm.net`.
+- Load and save graphs in Pajek `.net` format.
+- Support undirected graphs with `*Edges` and directed graphs with `*Arcs`.
+- Build a filtered Last.fm graph with at least `5,000` nodes and `20,000` edges.
+- Check connectivity and connected components.
+- Check weak components for directed graphs.
+- Check whether a graph is Eulerian.
+- Check whether a graph is acyclic.
+- Compute closeness centrality.
+- Compute betweenness centrality.
+- Generate random weighted graphs.
+- Recommend artists from shared user-artist listening patterns.
 
-For a fast presentation/demo without preparing the full dataset, use the committed sample graphs in `data/sample/`, especially `data/sample/directed_weak_components.net` for directed weak components and `data/sample/lastfm_demo.net` for centrality and recommendation commands.
+## Dataset
 
-Check connectivity with `python3 -m src connectivity caminho/do/arquivo.net` and list components with `python3 -m src components caminho/do/arquivo.net`.
+This project uses the HetRec 2011 Last.fm dataset.
 
-Check Eulerian and cycle behavior with `python3 -m src eulerian-check caminho/do/arquivo.net` and `python3 -m src cycle-check caminho/do/arquivo.net`.
+Expected raw files:
 
-Print weighted centrality scores with `python3 -m src closeness-centrality caminho/do/arquivo.net --top 10 --cost-mode inverse-weight` and `python3 -m src betweenness-centrality caminho/do/arquivo.net --top 10 --cost-mode inverse-weight`.
+- `artists.dat`
+- `user_artists.dat`
 
-For quicker live demos, run those centrality commands on `data/sample/lastfm_demo.net` instead of the full prepared graph.
+Place the extracted dataset files in:
 
-Generate a random weighted graph with `python3 -m src random-graph 8 10 --connected --seed 7 --output data/sample/random.net`.
+```bash
+data/raw/hetrec2011-lastfm-2k/
+```
 
-Run the recommendation demo on a prepared Last.fm graph with `python3 -m src recommend data/prepared/lastfm.net user_2 --limit 5` or on the committed sample with `python3 -m src recommend data/sample/lastfm_demo.net user_757 --limit 5`.
+The default Last.fm preparation command builds a deterministic filtered graph. With the current dataset, the prepared graph has `6048` nodes and `20042` edges.
 
-Run the tests with `python3 -m unittest discover -s tests`.
+## Project Structure
+
+```text
+src/
+  graph.py          Generic graph structure
+  pajek.py          Pajek load/save helpers
+  dataset.py        HetRec Last.fm parsing and graph preparation
+  algorithms.py     Connectivity, cycle, Eulerian, and centrality algorithms
+  random_graph.py   Random weighted graph generation
+  recommender.py    Artist recommendation logic
+  __main__.py       Command-line interface
+
+data/sample/
+  directed_weak_components.net  Small directed graph sample
+  lastfm_demo.net               Small Last.fm graph sample
+
+tests/
+  Unit tests for graph behavior, Pajek IO, algorithms, CLI, and recommendation
+```
+
+## Usage
+
+Run commands from the project root.
+
+Inspect a Pajek graph:
+
+```bash
+python3 -m src inspect-pajek data/sample/lastfm_demo.net
+```
+
+Prepare the Last.fm graph from the raw dataset:
+
+```bash
+python3 -m src prepare-lastfm data/raw/hetrec2011-lastfm-2k --output data/prepared/lastfm.net
+```
+
+Check connectivity:
+
+```bash
+python3 -m src connectivity data/sample/lastfm_demo.net
+```
+
+List components:
+
+```bash
+python3 -m src components data/sample/directed_weak_components.net
+```
+
+Check Eulerian behavior:
+
+```bash
+python3 -m src eulerian-check data/sample/lastfm_demo.net
+```
+
+Check cycle behavior:
+
+```bash
+python3 -m src cycle-check data/sample/lastfm_demo.net
+```
+
+Compute closeness centrality:
+
+```bash
+python3 -m src closeness-centrality data/sample/lastfm_demo.net --cost-mode inverse-weight --top 10
+```
+
+Compute betweenness centrality:
+
+```bash
+python3 -m src betweenness-centrality data/sample/lastfm_demo.net --cost-mode inverse-weight --top 10
+```
+
+Generate a random connected graph:
+
+```bash
+python3 -m src random-graph 8 10 --connected --seed 7 --output data/sample/random.net
+```
+
+Recommend artists:
+
+```bash
+python3 -m src recommend data/sample/lastfm_demo.net user_757 --limit 5
+```
+
+## Edge Cost Modes
+
+Centrality commands support two cost modes:
+
+- `weight`: use the stored edge weight as the shortest-path cost.
+- `inverse-weight`: use `1 / weight`, so stronger listening relations become shorter paths.
+
+For the Last.fm graph, `inverse-weight` is usually the most meaningful option.
+
+## Tests
+
+Run the full test suite with:
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+## Notes
+
+- The implementation uses only the Python standard library.
+- No external graph framework is used.
+- Exact centrality on the full prepared graph can be slow. The sample graph in `data/sample/lastfm_demo.net` is included for quick checks and demos.
