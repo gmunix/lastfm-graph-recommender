@@ -74,7 +74,7 @@ def closeness_centrality(
         return {node: 0.0 for node in nodes}
 
     centrality: dict[NodeId, float] = {}
-    adjacency = graph._adjacency
+    adjacency = graph.adjacency()
     for node in nodes:
         distances = _dijkstra_distances(nodes, adjacency, node, cost)
         reachable = [distance for target, distance in distances.items() if target != node and distance < inf]
@@ -95,7 +95,7 @@ def betweenness_centrality(
     cost: EdgeCostFunction | None = None,
 ) -> dict[NodeId, float]:
     nodes = list(graph.nodes())
-    adjacency = graph._adjacency
+    adjacency = graph.adjacency()
     centrality = {node: 0.0 for node in nodes}
 
     for source in nodes:
@@ -220,7 +220,7 @@ def _is_directed_acyclic(graph: Graph) -> bool:
 
 def _dijkstra_distances(
     nodes: list[NodeId],
-    adjacency: dict[NodeId, dict[NodeId, float]],
+    adjacency: Mapping[NodeId, Mapping[NodeId, float]],
     source: NodeId,
     cost: EdgeCostFunction | None,
 ) -> dict[NodeId, float]:
@@ -245,7 +245,7 @@ def _dijkstra_distances(
 
 def _brandes_shortest_path_data(
     nodes: list[NodeId],
-    adjacency: dict[NodeId, dict[NodeId, float]],
+    adjacency: Mapping[NodeId, Mapping[NodeId, float]],
     source: NodeId,
     cost: EdgeCostFunction | None,
 ) -> tuple[list[NodeId], dict[NodeId, list[NodeId]], dict[NodeId, float], dict[NodeId, float]]:
